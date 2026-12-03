@@ -119,6 +119,7 @@ int template_config(char *config_path)
   fprintf(fl, "c:devtools::check(args = '--no-tests')\n");
   fprintf(fl, "sa:testthat::snapshot_accept()\n");
   fprintf(fl, "sr:testthat::snapshot_review()");
+  fprintf(fl, "r:!air format .");
 
   fclose(fl);
 
@@ -169,7 +170,13 @@ int exec_command(char *command)
 {
   char str[1028];
   char *command_escaped = escape_quotes(command);
-  snprintf(str, sizeof str, "Rscript -e '%s'", command_escaped);
+
+  if(command_escaped[0] == '!'){
+    snprintf(str, sizeof str, "%s", command_escaped+1);
+  } else {
+    snprintf(str, sizeof str, "Rscript -e '%s'", command_escaped);
+  }
+  
   free(command_escaped);
 
   FILE *e = popen(str, "r");
